@@ -3,6 +3,7 @@ package app
 import (
 	"context"
 	"errors"
+	"fmt"
 	"log"
 	"net/http"
 	"time"
@@ -56,13 +57,23 @@ func (a *App) Run(ctx context.Context) error {
 
 	select {
 	case <-ctx.Done():
+		log.Println("shutdown signal received")
+		log.Println("shutting down EdgePulse API gracefully")
+
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 
 		if err := a.server.Shutdown(shutdownCtx); err != nil {
+			log.Printf("failed to shutdown server gracefully: %v", err)
+			return fmt.Errorf("failed to shutdown server gracefully: %w", err)
+		}
+
+		if err := <-errCh; err != nil {
 			return err
 		}
-		return <-errCh
+
+		log.Println("server shutdown completed gracefully")
+		return nil
 	case err := <-errCh:
 		return err
 	}

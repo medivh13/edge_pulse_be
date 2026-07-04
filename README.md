@@ -224,6 +224,14 @@ Use `APP_PORT` to override the port:
 APP_PORT=8081 go run ./cmd/api
 ```
 
+For deployment platforms such as Vercel, the runtime-provided `PORT` environment variable is used automatically. Port selection priority is:
+
+```text
+PORT -> APP_PORT -> 8080
+```
+
+The backend supports graceful shutdown. It listens for `SIGINT` and `SIGTERM`, stops accepting new requests, and gives in-flight requests a short timeout to complete before shutting down.
+
 ## Example Requests
 
 ### Health Check
